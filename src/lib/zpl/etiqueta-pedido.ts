@@ -65,8 +65,30 @@ export const FORMATO_PEDIDO_60x40: FormatoPedido = {
   espacoLinhas: 3,
 };
 
-/** Formato em uso (voltou para o rolo 50x30 em 02/12/2026 — acabou o 60x40). ⬅ Trocar aqui ao mudar o rolo. */
-export const FORMATO_PEDIDO: FormatoPedido = FORMATO_PEDIDO_50x30;
+/**
+ * Rolo de 50x40 — largura igual ao 50x30, altura igual ao 60x40. margem
+ * (largura) vem do 50x30; topo (altura) vem do 60x40. As fontes ficam no
+ * tamanho do 50x30: a quebra de texto aqui é só por largura (ver
+ * larguraTexto/truncar/quebrarTexto), que é igual ao 50x30 (mesmo pw=400) —
+ * usar as fontes maiores do 60x40 estouraria a linha. "Quantos produtos
+ * cabem" já é calculado a partir de `ll` em gerarZplPedido, então aproveita
+ * sozinho a altura extra do rolo (320 em vez de 240).
+ */
+export const FORMATO_PEDIDO_50x40: FormatoPedido = {
+  nome: "50x40",
+  pw: 50 * DOTS_POR_MM, // 400
+  ll: 40 * DOTS_POR_MM, // 320
+  margem: 20, // 50x30
+  topo: 14, // 60x40
+  fonteNome: 30, // 50x30
+  fonteSelo: 20, // 50x30
+  fonteDados: 19, // 50x30
+  fonteProdutos: 21, // 50x30
+  espacoLinhas: 2, // 50x30
+};
+
+/** Formato em uso (rolo 50x40 desde 02/12/2026 — acabou o 60x40, e o 50x30 era o tamanho errado). ⬅ Trocar aqui ao mudar o rolo. */
+export const FORMATO_PEDIDO: FormatoPedido = FORMATO_PEDIDO_50x40;
 
 /**
  * Largura estimada de um caractere da fonte ^A0, como fração do corpo.
