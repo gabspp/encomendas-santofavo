@@ -65,8 +65,8 @@ export const FORMATO_PEDIDO_60x40: FormatoPedido = {
   espacoLinhas: 3,
 };
 
-/** Formato em uso (rolo 60x40 desde 10/10/2026). ⬅ Trocar aqui ao mudar o rolo. */
-export const FORMATO_PEDIDO: FormatoPedido = FORMATO_PEDIDO_60x40;
+/** Formato em uso (voltou para o rolo 50x30 em 02/12/2026 — acabou o 60x40). ⬅ Trocar aqui ao mudar o rolo. */
+export const FORMATO_PEDIDO: FormatoPedido = FORMATO_PEDIDO_50x30;
 
 /**
  * Largura estimada de um caractere da fonte ^A0, como fração do corpo.
