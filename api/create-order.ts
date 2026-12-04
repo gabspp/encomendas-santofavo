@@ -52,6 +52,19 @@ const NUMBER_PRODUCT_FIELDS = [
   "Barrinha Fudge",
   "Barrinha Pistache e Cereja",
   "Barrinha Queijo, doce de leite e ameixa",
+  "Pave de Cupuaçu",
+  "Pave de Rabanada",
+  "Pão de Mel de Travesa",
+  "pão de mel de pote ",
+  "Bolinho de Especiarias",
+];
+
+const NATAL_FIELDS = [
+  "Pave de Cupuaçu",
+  "Pave de Rabanada",
+  "Pão de Mel de Travesa",
+  "pão de mel de pote ",
+  "Bolinho de Especiarias",
 ];
 
 interface BoxConfigBody {
@@ -88,11 +101,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(400).json({ error: "Campos obrigatórios: cliente, atendente, dataEntrega, dataProducao, entrega" });
   }
 
-  // Determine page icon: 🎂 if any Bolo product > 0, else 🟢
+  // Determine page icon: 🎂 if any Bolo product > 0, 🎅 if any Natal product, else 🟢
   const hasBolo = NUMBER_PRODUCT_FIELDS
     .filter((f) => f.startsWith("Bolo"))
     .some((f) => (draft.products?.[f] ?? 0) > 0);
-  const icon = hasBolo ? "🎂" : "🟢";
+  const hasNatal = NATAL_FIELDS.some((f) => (draft.products?.[f] ?? 0) > 0);
+  const icon = hasBolo ? "🎂" : hasNatal ? "🎅" : "🟢";
 
   // Build product number properties — only send non-zero quantities to avoid
   // Notion rejecting the request if a column was renamed/removed

@@ -104,6 +104,11 @@ const PRODUCT_FIELDS = [
   "Barrinha Fudge",
   "Barrinha Pistache e Cereja",
   "Barrinha Queijo, doce de leite e ameixa",
+  "Pave de Cupuaçu",
+  "Pave de Rabanada",
+  "Pão de Mel de Travesa",
+  "pão de mel de pote ",
+  "Bolinho de Especiarias",
 ];
 
 function parsePage(page) {
@@ -320,10 +325,12 @@ const server = createServer(async (req, res) => {
         "Barrinha Amendoim", "Barrinha Fudge",
         "Barrinha Pistache e Cereja",
         "Barrinha Queijo, doce de leite e ameixa",
+        "Pave de Cupuaçu", "Pave de Rabanada", "Pão de Mel de Travesa", "pão de mel de pote ", "Bolinho de Especiarias",
       ];
 
       const hasBolo = NUMBER_PRODUCT_FIELDS.filter(f => f.startsWith("Bolo")).some(f => (draft.products?.[f] ?? 0) > 0);
-      const icon = hasBolo ? "🎂" : "🟢";
+      const hasNatal = ["Pave de Cupuaçu", "Pave de Rabanada", "Pão de Mel de Travesa", "pão de mel de pote ", "Bolinho de Especiarias"].some(f => (draft.products?.[f] ?? 0) > 0);
+      const icon = hasBolo ? "🎂" : hasNatal ? "🎅" : "🟢";
 
       const productProps = {};
       for (const field of NUMBER_PRODUCT_FIELDS) {
@@ -396,6 +403,7 @@ const server = createServer(async (req, res) => {
         "Barrinha Amendoim", "Barrinha Fudge",
         "Barrinha Pistache e Cereja",
         "Barrinha Queijo, doce de leite e ameixa",
+        "Pave de Cupuaçu", "Pave de Rabanada", "Pão de Mel de Travesa", "pão de mel de pote", "Bolinho de Especiarias",
       ];
 
       const today = getBrazilDate(0);

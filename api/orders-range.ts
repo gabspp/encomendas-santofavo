@@ -81,6 +81,11 @@ const PRODUCT_FIELDS = [
   "Barrinha Fudge",
   "Barrinha Pistache e Cereja",
   "Barrinha Queijo, doce de leite e ameixa",
+  "Pave de Cupuaçu",
+  "Pave de Rabanada",
+  "Pão de Mel de Travesa",
+  "pão de mel de pote ",
+  "Bolinho de Especiarias",
 ];
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

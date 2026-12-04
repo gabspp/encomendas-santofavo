@@ -59,13 +59,22 @@ const PASCOA_FIELDS = [
   "🔺️ Barra Car",
 ] as const;
 
-type TabKey = "PDM" | "Bolos" | "Caixas" | "Outros" | "Páscoa";
+const NATAL_FIELDS = [
+  "Pave de Cupuaçu",
+  "Pave de Rabanada",
+  "Pão de Mel de Travesa",
+  "pão de mel de pote ",
+  "Bolinho de Especiarias",
+] as const;
+
+type TabKey = "PDM" | "Bolos" | "Caixas" | "Outros" | "Natal" | "Páscoa";
 
 const TABS: { key: TabKey; fields: readonly string[] }[] = [
   { key: "PDM",    fields: PDM_FIELDS },
   { key: "Bolos",  fields: BOLO_FIELDS },
   { key: "Caixas", fields: [] },
   { key: "Outros", fields: OUTROS_FIELDS },
+  { key: "Natal",  fields: NATAL_FIELDS },
   { key: "Páscoa", fields: PASCOA_FIELDS },
 ];
 
@@ -732,7 +741,7 @@ function StepProdutos({ draft, setDraft, activeTab, setActiveTab, setQty }: Step
 
 // ── Step 4: Revisão ───────────────────────────────────────────────────────────
 
-const ALL_FIELDS: readonly string[] = [...PDM_FIELDS, ...BOLO_FIELDS, ...OUTROS_FIELDS, ...PASCOA_FIELDS];
+const ALL_FIELDS: readonly string[] = [...PDM_FIELDS, ...BOLO_FIELDS, ...OUTROS_FIELDS, ...NATAL_FIELDS, ...PASCOA_FIELDS];
 
 interface StepRevisaoProps {
   draft: NewOrderDraft;
