@@ -46,6 +46,8 @@ const OUTROS_FIELDS = [
   "Barrinha Fudge",
   "Barrinha Pistache e Cereja",
   "Barrinha Queijo, doce de leite e ameixa",
+  "pão de mel de pote ",
+  "Bolinho de Especiarias",
 ] as const;
 
 const PASCOA_FIELDS = [
@@ -63,8 +65,6 @@ const NATAL_FIELDS = [
   "Pave de Cupuaçu",
   "Pave de Rabanada",
   "Pão de Mel de Travesa",
-  "pão de mel de pote ",
-  "Bolinho de Especiarias",
 ] as const;
 
 type TabKey = "PDM" | "Bolos" | "Caixas" | "Outros" | "Natal" | "Páscoa";
