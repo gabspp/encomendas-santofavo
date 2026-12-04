@@ -63,8 +63,6 @@ const NATAL_FIELDS = [
   "Pave de Cupuaçu",
   "Pave de Rabanada",
   "Pão de Mel de Travesa",
-  "pão de mel de pote ",
-  "Bolinho de Especiarias",
 ];
 
 interface BoxConfigBody {

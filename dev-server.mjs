@@ -329,7 +329,7 @@ const server = createServer(async (req, res) => {
       ];
 
       const hasBolo = NUMBER_PRODUCT_FIELDS.filter(f => f.startsWith("Bolo")).some(f => (draft.products?.[f] ?? 0) > 0);
-      const hasNatal = ["Pave de Cupuaçu", "Pave de Rabanada", "Pão de Mel de Travesa", "pão de mel de pote ", "Bolinho de Especiarias"].some(f => (draft.products?.[f] ?? 0) > 0);
+      const hasNatal = ["Pave de Cupuaçu", "Pave de Rabanada", "Pão de Mel de Travesa"].some(f => (draft.products?.[f] ?? 0) > 0);
       const icon = hasBolo ? "🎂" : hasNatal ? "🎅" : "🟢";
 
       const productProps = {};
