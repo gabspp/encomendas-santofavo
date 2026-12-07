@@ -8,6 +8,7 @@ import PorEntrega from "@/pages/PorEntrega";
 import SoBolos from "@/pages/SoBolos";
 import SoPdm from "@/pages/SoPdm";
 import SoPascoa from "@/pages/SoPascoa";
+import SoSobremesas from "@/pages/SoSobremesas";
 import Planejamento from "@/pages/Planejamento";
 import PlanejamentoLojas from "@/pages/PlanejamentoLojas";
 import HistoricoSobras from "@/pages/HistoricoSobras";
@@ -56,6 +57,7 @@ export default function App() {
           <Route path="/entrega" element={<PorEntrega />} />
           <Route path="/bolos" element={<SoBolos />} />
           <Route path="/pdm" element={<SoPdm />} />
+          <Route path="/sobremesas" element={<SoSobremesas />} />
           <Route path="/pascoa" element={<SoPascoa />} />
           <Route path="/planejamento" element={<Planejamento />} />
           <Route path="/planejamento-lojas" element={<PlanejamentoLojas />} />
