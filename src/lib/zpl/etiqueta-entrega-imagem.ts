@@ -3,7 +3,8 @@
 // Híbrida: a parte de marca vai como imagem e os dados como texto da Zebra.
 // - Imagem (^GF): "ENTREGA", nome em Pipo, as réguas e o logo. A Zebra não tem
 //   essas fontes nem o logo, então o navegador desenha num canvas do tamanho
-//   exato do rolo (60x40 mm a 203 dpi = 480x320 pontos) e converte para 1 bit.
+//   exato do rolo em uso (FORMATO_PEDIDO: 50x40 mm = 400x320 pontos, ou
+//   60x40 mm = 480x320) e converte para 1 bit.
 // - Texto da impressora (^A0): data/horário, endereço e telefone. Na primeira
 //   impressão tudo em Fig Grotesk, o "86" do endereço saiu ambíguo (números
 //   arredondados, letra pequena, rasterizado). A fonte da Zebra é desenhada
@@ -19,10 +20,13 @@
 
 import type { ParsedOrder } from "@/types";
 import { extractHorario, stripCaixas } from "@/utils/notion";
-import { linhasProdutos, quebrarTexto, truncar, zplEscape } from "@/lib/zpl/etiqueta-pedido";
+import { FORMATO_PEDIDO, linhasProdutos, quebrarTexto, truncar, zplEscape } from "@/lib/zpl/etiqueta-pedido";
 
-const W = 480;
-const H = 320;
+// Tamanho do rolo em uso (trocar o rolo em etiqueta-pedido.ts → FORMATO_PEDIDO)
+const W = FORMATO_PEDIDO.pw;
+const H = FORMATO_PEDIDO.ll;
+/** Rolo estreito (50 mm): letras um pouco menores para caber na largura. */
+const ESTREITO = W < 480;
 const MARGEM = 20;
 const FONTE_TITULO = "Pipo";
 const FONTE_CORPO = "Fig Grotesk";
@@ -30,9 +34,9 @@ const FONTE_CORPO = "Fig Grotesk";
 const LIMIAR = 165;
 
 /** Corpo da fonte da Zebra (^A0) para cada dado, em pontos. */
-const ZPL_DATA = 26;
-const ZPL_ENDERECO = 27;
-const ZPL_TELEFONE = 27;
+const ZPL_DATA = ESTREITO ? 23 : 26;
+const ZPL_ENDERECO = ESTREITO ? 25 : 27;
+const ZPL_TELEFONE = ESTREITO ? 25 : 27;
 const ESPACO_LINHAS = 3;
 /** A estimativa de largura de caractere (etiqueta-pedido.ts) foi medida em
  * letra menor; com corpo 26–27 ela fica otimista. Quebra com 10% de folga:
@@ -138,8 +142,10 @@ export async function montarEtiquetaEntrega(order: ParsedOrder, tipoEtiqueta: Ti
 
   // ── Faixa de cima: tipo (imagem) + data/horário (Zebra) ──
   // Fig Grotesk só tem Regular: o contorno faz o papel do negrito do design
-  ctx.font = `700 24px "${FONTE_CORPO}"`;
-  ctx.letterSpacing = "2.9px"; // 0.12em
+  const corpoTipo = ESTREITO ? 21 : 24;
+  const espacamento = corpoTipo * 0.12;
+  ctx.font = `700 ${corpoTipo}px "${FONTE_CORPO}"`;
+  ctx.letterSpacing = `${espacamento}px`; // 0.12em
   ctx.strokeStyle = "#000";
   ctx.lineWidth = 1.2;
   ctx.lineJoin = "round";
@@ -147,12 +153,12 @@ export async function montarEtiquetaEntrega(order: ParsedOrder, tipoEtiqueta: Ti
   ctx.fillText(tipo, MARGEM, 38);
   ctx.strokeText(tipo, MARGEM, 38);
   ctx.letterSpacing = "0px";
-  const larguraTipo = ctx.measureText(tipo).width + 2.9 * tipo.length;
+  const larguraTipo = ctx.measureText(tipo).width + espacamento * tipo.length;
 
   const horario = extractHorario(stripCaixas(order.observacao));
   const dataHora = zplEscape([dataCurta(order.dataEntrega), horario].filter(Boolean).join(" - "));
   if (dataHora) {
-    const x = Math.ceil(MARGEM + larguraTipo + 12);
+    const x = Math.ceil(MARGEM + larguraTipo + 10);
     zpl(x, 16, ZPL_DATA, truncar(dataHora, ZPL_DATA, (W - MARGEM - x) * FOLGA), W - MARGEM - x, "R");
   }
   ctx.fillRect(MARGEM, 49, largura, 3);
@@ -160,7 +166,7 @@ export async function montarEtiquetaEntrega(order: ParsedOrder, tipoEtiqueta: Ti
   // ── Faixa de baixo: telefone (Zebra) + logo (imagem) ──
   const yLinhaBaixo = H - 49;
   ctx.fillRect(MARGEM, yLinhaBaixo, largura, 3);
-  const alturaLogo = 26;
+  const alturaLogo = ESTREITO ? 24 : 26;
   const larguraLogo = Math.round((logo.naturalWidth / logo.naturalHeight) * alturaLogo);
   const yLogo = yLinhaBaixo + 3 + 8;
   // Logo em preto (no design: filter: brightness(0))
@@ -181,7 +187,7 @@ export async function montarEtiquetaEntrega(order: ParsedOrder, tipoEtiqueta: Ti
 
   // ── Corpo: nome (imagem) + endereço (Zebra) ──
   let y = completa ? 60 : 64;
-  const corpoNome = completa ? 34 : 42;
+  const corpoNome = completa ? (ESTREITO ? 30 : 34) : (ESTREITO ? 38 : 42);
   ctx.font = `700 ${corpoNome}px "${FONTE_TITULO}"`;
   const nome = order.cliente.replace(/\s+/g, " ").trim() || "—";
   for (const linha of nomeQueCabe(ctx, nome, largura, completa ? 1 : 2)) {
@@ -198,7 +204,7 @@ export async function montarEtiquetaEntrega(order: ParsedOrder, tipoEtiqueta: Ti
   if (isRetirada) {
     // Loja de retirada em destaque, na fonte da Zebra (número sem ambiguidade)
     const loja = order.entrega.match(/\d+/)?.[0];
-    const corpo = 34;
+    const corpo = ESTREITO ? 30 : 34;
     zpl(MARGEM, y, corpo, truncar(loja ? `Retirada na Loja ${loja}` : "Retirada na loja", corpo, largura * FOLGA), largura);
     return { canvas, textos };
   }
@@ -216,8 +222,8 @@ export async function montarEtiquetaEntrega(order: ParsedOrder, tipoEtiqueta: Ti
 
 // ── Corpo da etiqueta completa: endereço curto + produtos ────────────────────
 
-const ZPL_DADOS_COMPLETA = 23;
-const ZPL_PRODUTOS = 24;
+const ZPL_DADOS_COMPLETA = ESTREITO ? 21 : 23;
+const ZPL_PRODUTOS = ESTREITO ? 22 : 24;
 
 function desenharCorpoCompleto(
   order: ParsedOrder,

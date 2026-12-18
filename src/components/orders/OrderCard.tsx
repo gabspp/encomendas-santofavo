@@ -8,12 +8,9 @@ import type { ParsedOrder, ProductItem, OrderStatus } from "@/types";
 import { formatBrDateWithDay, extractHorario, stripHorario, extractCaixasStr, stripCaixas } from "@/utils/notion";
 import { useAuth } from "@/contexts/AuthContext";
 
-// Etiqueta em imagem (logo/marca, gerarZplEntregaImagem) só tem desenho pro
-// rolo de 60×40 — acabou em 02/12/2026, voltou pro 50×30, que ela não cobre.
-// Enquanto isso, força a versão em texto (já tem os dois tamanhos prontos em
-// etiqueta-pedido.ts) sem nem tentar a de imagem. Trocar para `true` quando o
-// rolo de 60×40 voltar.
-const ETIQUETA_IMAGEM_DISPONIVEL = false;
+// Etiqueta em imagem (logo/marca, gerarZplEntregaImagem) acompanha o rolo de
+// FORMATO_PEDIDO (50×40 desde 02/12/2026). `false` força a versão só em texto.
+const ETIQUETA_IMAGEM_DISPONIVEL = true;
 
 // ── Status ───────────────────────────────────────────────────────────────────
 
@@ -382,8 +379,7 @@ export function OrderCard({ order, onStatusChange, onEntregaChange, onDateChange
 
   // Etiquetas no layout da marca (imagem + texto da Zebra); se o desenho
   // falhar (fonte/logo não carregou), cai para a versão só em texto. Com
-  // ETIQUETA_IMAGEM_DISPONIVEL = false (rolo 50×30 no momento), nem tenta a
-  // de imagem — vai direto para a de texto, que já cobre os dois tamanhos.
+  // ETIQUETA_IMAGEM_DISPONIVEL = false, vai direto para a de texto.
   async function zplEtiqueta(tipo: "completa" | "entrega"): Promise<string> {
     if (!ETIQUETA_IMAGEM_DISPONIVEL) {
       return tipo === "entrega" ? gerarZplEntrega(order) : gerarZplPedido(order);
